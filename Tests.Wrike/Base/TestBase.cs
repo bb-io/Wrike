@@ -27,7 +27,9 @@ public class TestBase
     protected string Setting(string key)
     {
         var value = TestContext.Properties[key]?.ToString();
-        Assert.IsFalse(string.IsNullOrWhiteSpace(value), $"Set {key} in the local sandbox.runsettings file.");
+        if (string.IsNullOrWhiteSpace(value))
+            Assert.Inconclusive($"Set {key} in the local sandbox.runsettings file.");
+
         return value!;
     }
 

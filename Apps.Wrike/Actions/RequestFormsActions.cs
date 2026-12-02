@@ -1,6 +1,6 @@
 namespace Apps.Wrike.Actions;
 
-[ActionList("RequestForms")]
+[ActionList("Request forms")]
 public class RequestFormsActions(InvocationContext invocationContext) : Invocable(invocationContext)
 {
     [Action("Search request forms", Description = "Search request forms.")]

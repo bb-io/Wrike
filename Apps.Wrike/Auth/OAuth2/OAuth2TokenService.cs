@@ -19,7 +19,7 @@ public class OAuth2TokenService(InvocationContext invocationContext) : BaseInvoc
         {
             ["grant_type"] = "authorization_code",
             ["code"] = code,
-            ["redirect_uri"] = InvocationContext.UriInfo.AuthorizationCodeRedirectUri.ToString()
+            ["redirect_uri"] = $"{InvocationContext.UriInfo.BridgeServiceUrl.ToString().TrimEnd('/')}/AuthorizationCode"
         }, "login.wrike.com", cancellationToken);
 
     public Task<Dictionary<string, string>> RefreshToken(Dictionary<string, string> values, CancellationToken cancellationToken)

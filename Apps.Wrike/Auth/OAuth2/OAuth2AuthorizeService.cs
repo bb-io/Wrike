@@ -16,14 +16,17 @@ public class OAuth2AuthorizeService(InvocationContext invocationContext) : BaseI
         if (string.IsNullOrWhiteSpace(profile) || profile == "admin")
             scopes += ",amReadWriteUser,amReadWriteGroup";
 
+        var bridgeUrl = InvocationContext.UriInfo.BridgeServiceUrl.ToString().TrimEnd('/');
         var parameters = new Dictionary<string, string>
         {
             ["client_id"] = InputValidator.Required(values.GetValueOrDefault(CredsNames.ClientId), "Client ID"),
-            ["redirect_uri"] = InvocationContext.UriInfo.AuthorizationCodeRedirectUri.ToString(),
+            ["redirect_uri"] = $"{bridgeUrl}/AuthorizationCode",
             ["response_type"] = "code",
             ["scope"] = scopes,
-            ["state"] = values["state"]
+            ["state"] = values["state"],
+            ["authorization_url"] = "https://login.wrike.com/oauth2/authorize/v4",
+            ["actual_redirect_uri"] = InvocationContext.UriInfo.AuthorizationCodeRedirectUri.ToString()
         };
-        return "https://login.wrike.com/oauth2/authorize/v4?" + string.Join("&", parameters.Select(x => $"{Uri.EscapeDataString(x.Key)}={Uri.EscapeDataString(x.Value)}"));
+        return $"{bridgeUrl}/oauth?" + string.Join("&", parameters.Select(x => $"{Uri.EscapeDataString(x.Key)}={Uri.EscapeDataString(x.Value)}"));
     }
 }
