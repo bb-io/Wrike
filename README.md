@@ -1,4 +1,4 @@
-# Blackbird.io Appname
+# Blackbird.io Wrike
 
 Blackbird is the new automation backbone for the language technology industry. Blackbird provides enterprise-scale automation and orchestration with a simple no-code/low-code platform. Blackbird enables ambitious organizations to identify, vet and automate as many processes as possible. Not just localization workflows, but any business and IT process. This repository represents an application that is deployable on Blackbird and usable inside the workflow editor.
 
@@ -6,7 +6,105 @@ Blackbird is the new automation backbone for the language technology industry. B
 
 <!-- begin docs -->
 
-Documentation coming soon.
+Wrike is a work management platform for planning, tracking and approving work across teams. Use this app to create and update tasks, track localization work with custom fields and statuses, exchange attachments and comments, request approvals, log time, submit request forms and start workflows when tasks are created or change in a Wrike space.
+
+## Before setting up
+
+Before you can connect you need to make sure that:
+
+- You have a Wrike account with access to the spaces, folders and tasks you want to automate. Approvals, custom fields, request forms and time tracking depend on your Wrike plan.
+- You have registered an OAuth 2.0 application in the [Wrike App Console](https://www.wrike.com/appconsole.htm?#/api). Add `https://bridge.blackbird.io/api/AuthorizationCode` as its redirect URI and copy the **Client ID** and **Client secret**.
+- For the **Work management and administration** permissions you need Wrike administrator rights. Users without them should select **Work management**.
+
+## Connecting
+
+1. Navigate to **Apps** and search for **Wrike**.
+2. Click **Add Connection**.
+3. Name your connection for future reference, e.g. 'My Wrike connection'.
+4. Fill in the **Client ID** and **Client Secret** of your Wrike OAuth application.
+5. Select the **Wrike host** of your account's data center: `www.wrike.com` (US), `app-eu.wrike.com` (EU) or `app-us2.wrike.com` (US2). It must match the host Wrike returns during authorization.
+6. Select the **Permissions**:
+   - **Work management and administration** requests `wsReadWrite`, `amReadWriteUser` and `amReadWriteGroup`. It is required for the user and group actions.
+   - **Work management** requests only `wsReadWrite`.
+7. Click **Authorize connection** and sign in to Wrike in the window that opens.
+8. Confirm that the connection has appeared and the status is **Connected**.
+
+## Actions
+
+### Tasks
+
+- **Search tasks** finds tasks in a folder, a space or across the account, optionally filtered by title. Returns up to 1,000 tasks by default; set **Maximum results** for more (up to 10,000).
+- **Get task** returns a task with its description, dates, custom fields and metadata.
+- **Create task** creates a task in a folder or project.
+- **Create subtask** creates a task under a parent task.
+- **Update task** changes only the fields you fill in. Use either **Status** or **Custom status ID**, not both.
+- **Delete task** deletes a task.
+- **Update task custom field** sets one custom field value without touching the other fields.
+- **Update tasks in bulk** applies the same custom status, assignee change or custom field values to up to 100 tasks.
+
+### Attachments
+
+- **Search attachments** returns the attachments of a task.
+- **Upload attachment** attaches a file to a task.
+- **Download attachment** downloads a file stored in Wrike. Attachments from external storage (Google Drive, Dropbox, etc.) are not supported.
+- **Delete attachment** deletes an attachment.
+
+### Comments
+
+- **Search comments**, **Create comment**, **Update comment** and **Delete comment** manage the comments of a task.
+
+### Approvals
+
+- **Search approvals** and **Get approval** return task approvals and their decisions.
+- **Create approval** creates an approval on a task. Without approvers it is created as a draft.
+- **Update approval** changes the description and due date of an approval, or adds and removes approvers and attachments.
+- **Cancel approval** cancels an approval.
+
+### Timelogs
+
+- **Search timelogs**, **Create timelog**, **Update timelog** and **Delete timelog** manage the time tracked on a task.
+
+### Request forms
+
+- **Search request forms** and **Get request form** return the request forms of a space and their questions.
+- **Submit request form** submits a request form with the answers provided as JSON.
+- **Create prefilled form URL** returns a link to a request form with the answers already filled in.
+
+### Discovery
+
+- **Search spaces**, **Search folders**, **Search workflows**, **Search custom fields** and **Search users** return the spaces, folders, workflows, custom fields and users you can access.
+
+### Administration
+
+These actions require the **Work management and administration** permissions.
+
+- **Search groups**, **Create group**, **Update group** and **Delete group** manage user groups.
+- **Get user** returns a user's profile.
+- **Update user active status** activates or deactivates a user.
+
+### Batches
+
+- **Submit batch** submits up to 100 `TaskCreate` or `FolderCreate` operations as one asynchronous job and returns its job ID.
+- **Get batch result** returns the current state and the per-operation results of a job.
+- **Wait for batch** checks the job every 5 seconds for up to a minute and returns its state.
+
+### Requests
+
+- **Send request** sends a request to any Wrike API v4 endpoint on the connected host. Use it for endpoints without a dedicated action.
+
+## Events
+
+- **On task created** triggers when a task is created in the selected space.
+- **On task status changed** triggers when the status of a task in the selected space changes.
+- **On task custom field changed** triggers when a custom field of a task in the selected space changes. Select a **Custom field ID** to trigger only for that field.
+
+Select a **Space ID** for every event. Each matching task in a Wrike notification starts its own flight. Wrike delivers events at least once, so use the **Delivery ID** output to detect duplicates. Mass actions and imports in Wrike do not send events.
+
+## Limitations
+
+- Rate-limited (HTTP 429) reads are retried automatically; writes are not. If a write fails with an unclear result, check Wrike before running it again. Wrike allows 400 requests per minute per user. See [Wrike API errors](https://developers.wrike.com/docs/errors-api-reference-v4).
+- Wrike suspends a webhook after failed deliveries. If an event stops triggering, unpublish and publish the bird again.
+- Changing the client secret of the connection requires republishing birds with Wrike events.
 
 ## Feedback
 
