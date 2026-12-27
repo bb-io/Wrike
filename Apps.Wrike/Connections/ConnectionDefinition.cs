@@ -29,6 +29,27 @@ public class ConnectionDefinition : IConnectionDefinition
                     DataItems = [new("admin", "Work management and administration (default)"), new("work", "Work management")]
                 }
             ]
+        },
+        new()
+        {
+            Name = "API token",
+            DisplayName = "API token",
+            AuthenticationType = ConnectionAuthenticationType.Undefined,
+            ConnectionProperties =
+            [
+                new(CredsNames.AccessToken)
+                {
+                    DisplayName = "Access token",
+                    Description = "Wrike permanent access token.",
+                    Sensitive = true
+                },
+                new(CredsNames.Host)
+                {
+                    DisplayName = "Wrike host",
+                    Description = "Must match your Wrike account data center.",
+                    DataItems = [new("www.wrike.com", "US — www.wrike.com"), new("app-eu.wrike.com", "EU — app-eu.wrike.com"), new("app-us2.wrike.com", "US2 — app-us2.wrike.com")]
+                }
+            ]
         }
     ];
 

@@ -8,11 +8,21 @@ namespace Apps.Wrike.Auth.OAuth2;
 public class OAuth2TokenService(InvocationContext invocationContext) : BaseInvocable(invocationContext), IOAuth2TokenService, ITokenRefreshable
 {
     public bool IsRefreshToken(Dictionary<string, string> values)
-        => !DateTimeOffset.TryParse(values.GetValueOrDefault(CredsNames.ExpiresAt), CultureInfo.InvariantCulture, DateTimeStyles.None, out var expiry) || expiry <= DateTimeOffset.UtcNow.AddMinutes(2);
+    {
+        if (string.IsNullOrWhiteSpace(values.GetValueOrDefault(CredsNames.RefreshToken)))
+            return false;
+
+        return !DateTimeOffset.TryParse(values.GetValueOrDefault(CredsNames.ExpiresAt), CultureInfo.InvariantCulture, DateTimeStyles.None, out var expiry) || expiry <= DateTimeOffset.UtcNow.AddMinutes(2);
+    }
 
     public int? GetRefreshTokenExprireInMinutes(Dictionary<string, string> values)
-        => DateTimeOffset.TryParse(values.GetValueOrDefault(CredsNames.ExpiresAt), CultureInfo.InvariantCulture, DateTimeStyles.None, out var expiry)
+    {
+        if (string.IsNullOrWhiteSpace(values.GetValueOrDefault(CredsNames.RefreshToken)))
+            return null;
+
+        return DateTimeOffset.TryParse(values.GetValueOrDefault(CredsNames.ExpiresAt), CultureInfo.InvariantCulture, DateTimeStyles.None, out var expiry)
             ? Math.Max(0, (int)(expiry - DateTimeOffset.UtcNow).TotalMinutes - 2) : 0;
+    }
 
     public Task<Dictionary<string, string>> RequestToken(string state, string code, Dictionary<string, string> values, CancellationToken cancellationToken)
         => Exchange(values, new Dictionary<string, string>

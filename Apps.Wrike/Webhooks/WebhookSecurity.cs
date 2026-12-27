@@ -10,8 +10,11 @@ public static class WebhookSecurity
 {
     public static string Secret(IEnumerable<AuthenticationCredentialsProvider> credentials)
     {
-        var clientSecret = InputValidator.Required(credentials.FirstOrDefault(x => x.KeyName == CredsNames.ClientSecret)?.Value, "Client Secret");
-        return Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(clientSecret), Encoding.UTF8.GetBytes("Blackbird.Wrike.webhook.v1"))).ToLowerInvariant();
+        var items = credentials as ICollection<AuthenticationCredentialsProvider> ?? credentials.ToList();
+        var clientSecret = items.FirstOrDefault(x => x.KeyName == CredsNames.ClientSecret)?.Value;
+        var accessToken = items.FirstOrDefault(x => x.KeyName == CredsNames.AccessToken)?.Value;
+        var secretMaterial = !string.IsNullOrWhiteSpace(clientSecret) ? clientSecret : InputValidator.Required(accessToken, "Client Secret or Access token");
+        return Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secretMaterial), Encoding.UTF8.GetBytes("Blackbird.Wrike.webhook.v1"))).ToLowerInvariant();
     }
 
     public static string Header(WebhookRequest request, string name)
