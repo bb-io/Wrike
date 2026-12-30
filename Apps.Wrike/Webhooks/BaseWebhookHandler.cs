@@ -22,8 +22,7 @@ public abstract class BaseWebhookHandler(InvocationContext invocationContext, Ev
             throw new PluginMisconfigurationException("This callback already has a suspended webhook. Deactivate and reactivate the Bird to recreate it.");
         }
         var request = new RestRequest($"spaces/{InputValidator.Id(input.SpaceId, "Space ID")}/webhooks", Method.Post)
-            .Optional("hookUrl", payloadUrl).Optional("recursive", true)
-            .Optional("secret", WebhookSecurity.Secret(credentials));
+            .Optional("hookUrl", payloadUrl).Optional("recursive", true);
         if (Topic == "TaskCustomFieldChanged" && !string.IsNullOrWhiteSpace(input.CustomFieldId))
             request.Optional("parameterisedEvents", new[] { new { @event = Topic, customFields = new[] { input.CustomFieldId } } });
         else

@@ -104,7 +104,6 @@ Select a **Space ID** for every event. Each matching task in a Wrike notificatio
 
 - Rate-limited (HTTP 429) reads are retried automatically; writes are not. If a write fails with an unclear result, check Wrike before running it again. Wrike allows 400 requests per minute per user. See [Wrike API errors](https://developers.wrike.com/docs/errors-api-reference-v4).
 - Wrike suspends a webhook after failed deliveries. If an event stops triggering, unpublish and publish the bird again.
-- Changing the client secret of the connection requires republishing birds with Wrike events.
 
 ## Feedback
 
