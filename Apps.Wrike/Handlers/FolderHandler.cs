@@ -8,7 +8,7 @@ public class FolderHandler(InvocationContext invocationContext, [ActionParameter
             ? "folders"
             : $"spaces/{InputValidator.Id(parent.SpaceId, "Space ID")}/folders";
         var term = string.IsNullOrWhiteSpace(context.SearchString) ? null : context.SearchString.Trim();
-        var items = await Client.Paginate<FolderResponse>(
+        var items = await Client.Paginate<FolderDto>(
             () => new RestRequest(endpoint).Optional("title", term),
             supportsPaging: term is not null,
             maximum: 10000,

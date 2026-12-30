@@ -10,7 +10,7 @@ public class TaskHandler(InvocationContext invocationContext, [ActionParameter] 
                 ? $"spaces/{InputValidator.Id(parent.SpaceId, "Space ID")}/tasks"
                 : "tasks";
         var term = string.IsNullOrWhiteSpace(context.SearchString) ? null : context.SearchString.Trim();
-        var items = await Client.Paginate<TaskResponse>(
+        var items = await Client.Paginate<TaskDto>(
             () => new RestRequest(path)
                 .Optional("descendants", path == "tasks" ? null : true)
                 .Optional("subTasks", true)

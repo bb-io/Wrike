@@ -13,10 +13,10 @@ public class CustomFieldValuesTests
     [DataRow(21, 20)]
     public void OptionPickerLimitsDistinctMatchesToTwenty(int count, int expected)
     {
-        var settings = new FieldSettingsResponse
+        var settings = new FieldSettingsDto
         {
             Values = ["", "Value 1", "Value 1"],
-            Options = Enumerable.Range(1, count).Select(i => new FieldOptionResponse { Value = $"Value {i}" }).ToList()
+            Options = Enumerable.Range(1, count).Select(i => new FieldOptionDto { Value = $"Value {i}" }).ToList()
         };
         var options = FieldOptionHandler.GetOptions(settings, null).ToList();
         CollectionAssert.AreEqual(Enumerable.Range(1, expected).Select(i => $"Value {i}").ToList(), options.Select(x => x.Value).ToList());
@@ -25,10 +25,10 @@ public class CustomFieldValuesTests
     [TestMethod]
     public void OptionSearchAndMappedValuesReachBeyondFirstTwenty()
     {
-        var settings = new FieldSettingsResponse { Values = Enumerable.Range(1, 25).Select(i => $"Option {i}").ToList() };
+        var settings = new FieldSettingsDto { Values = Enumerable.Range(1, 25).Select(i => $"Option {i}").ToList() };
         var item = FieldOptionHandler.GetOptions(settings, "option 25").Single();
         Assert.AreEqual("Option 25", item.DisplayName);
-        var field = new CustomFieldResponse { Settings = settings };
+        var field = new CustomFieldDto { Settings = settings };
         CustomFieldValues.ValidateOptions(field, [item.Value]);
         Assert.ThrowsException<PluginMisconfigurationException>(() => CustomFieldValues.ValidateOptions(field, ["Unknown"]));
         settings.AllowOtherValues = true;
@@ -38,8 +38,8 @@ public class CustomFieldValuesTests
     [TestMethod]
     public void CalculatedFieldsAreReadableOnlyForTheMatchingType()
     {
-        var number = new CustomFieldResponse { Type = "CalculatedNumeric" };
-        var date = new CustomFieldResponse { Type = "CalculatedDate" };
+        var number = new CustomFieldDto { Type = "CalculatedNumeric" };
+        var date = new CustomFieldDto { Type = "CalculatedDate" };
         Assert.IsTrue(number.Matches(FieldKind.Number, false));
         Assert.IsTrue(date.Matches(FieldKind.Date, false));
         Assert.IsFalse(date.Matches(FieldKind.Number, false));
@@ -55,7 +55,7 @@ public class CustomFieldValuesTests
     [DataRow("Numeric")]
     public void NumberPickerRespectsReadOnlyAndArchivedFields(string type)
     {
-        var field = new CustomFieldResponse { Type = type, Settings = new() };
+        var field = new CustomFieldDto { Type = type, Settings = new() };
         Assert.IsTrue(field.Matches(FieldKind.Number, true));
         field.Settings.ReadOnly = true;
         Assert.IsTrue(field.Matches(FieldKind.Number, false));

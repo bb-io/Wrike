@@ -6,23 +6,24 @@ public class CommentsActions(InvocationContext invocationContext) : Invocable(in
     [Action("Search comments", Description = "Search comments.")]
     public async Task<SearchCommentResponse> SearchComments([ActionParameter] TaskIdentifier input)
     {
-        return new() { Comments = await Client.Paginate<CommentResponse>(() => new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}/comments").Optional("plainText", true), false) };
+        var comments = await Client.Paginate<CommentDto>(() => new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}/comments").Optional("plainText", true), false);
+        return new() { Comments = comments.ConvertAll(x => x.ToResponse()) };
     }
 
     [Action("Create comment", Description = "Create comment.")]
     public async Task<CommentResponse> CreateComment([ActionParameter] CommentCreateRequest input)
     {
         InputValidator.Required(input.Text, "Text");
-        var result = await Client.ExecuteWithErrorHandling<Envelope<CommentResponse>>(new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}/comments", Method.Post).Optional("text", input.Text).Optional("plainText", input.PlainText ?? true));
-        return result.Data.First();
+        var result = await Client.ExecuteWithErrorHandling<Envelope<CommentDto>>(new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}/comments", Method.Post).Optional("text", input.Text).Optional("plainText", input.PlainText ?? true));
+        return result.Data.First().ToResponse();
     }
 
     [Action("Update comment", Description = "Update comment.")]
     public async Task<CommentResponse> UpdateComment([ActionParameter] CommentUpdateRequest input)
     {
         InputValidator.Required(input.Text, "Text");
-        var result = await Client.ExecuteWithErrorHandling<Envelope<CommentResponse>>(new RestRequest($"comments/{InputValidator.Id(input.CommentId, "Comment ID")}", Method.Put).Optional("text", input.Text).Optional("plainText", input.PlainText ?? true));
-        return result.Data.First();
+        var result = await Client.ExecuteWithErrorHandling<Envelope<CommentDto>>(new RestRequest($"comments/{InputValidator.Id(input.CommentId, "Comment ID")}", Method.Put).Optional("text", input.Text).Optional("plainText", input.PlainText ?? true));
+        return result.Data.First().ToResponse();
     }
 
     [Action("Delete comment", Description = "Delete comment.")]

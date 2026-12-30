@@ -118,7 +118,7 @@ These actions require the **Work management and administration** permissions.
 ## Events
 
 - **On task created** triggers when a task is created in the selected space.
-- **On task status changed** triggers when the status of a task in the selected space changes.
+- **On task status changed** triggers when the status of a task in the selected space changes. Optionally select a workflow and **Target status ID** to match the new status. Set both **Custom field ID** and **Custom field value** to match the text or selected option.
 - **On task custom field changed** triggers when a custom field of a task in the selected space changes. Select a **Custom field ID** to trigger only for that field.
 
 Select a **Space ID** for every event. Each matching task in a Wrike notification starts its own flight. Wrike delivers events at least once, so use the **Delivery ID** output to detect duplicates. Mass actions and imports in Wrike do not send events.

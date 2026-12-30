@@ -15,7 +15,7 @@ public class DiscoveryActionsTests : TestBase
     public async Task SearchFoldersFiltersNamesInSpaceAndAccount()
     {
         var title = "Blackbird search " + Guid.NewGuid().ToString("N");
-        var created = await Client.ExecuteWithErrorHandling<Envelope<FolderResponse>>(
+        var created = await Client.ExecuteWithErrorHandling<Envelope<FolderDto>>(
             new RestRequest($"folders/{Setting("SandboxFolderId")}/folders", Method.Post).Optional("title", title));
         var folder = created.Data.First();
         try

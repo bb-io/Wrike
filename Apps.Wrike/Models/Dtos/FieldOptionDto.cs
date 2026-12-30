@@ -1,12 +1,10 @@
-namespace Apps.Wrike.Models.Responses;
+namespace Apps.Wrike.Models.Dtos;
 
-public class FieldOptionResponse
+internal class FieldOptionDto
 {
-    [Display("Value")]
     [JsonProperty("value")]
     public string Value { get; set; } = string.Empty;
 
-    [Display("Color")]
     [JsonProperty("color")]
     public string? Color { get; set; }
 }

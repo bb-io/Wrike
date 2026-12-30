@@ -11,7 +11,7 @@ public class ConnectionValidator(InvocationContext invocationContext) : BaseInvo
         try
         {
             using var client = new WrikeClient(authenticationCredentialsProviders);
-            var response = await client.ExecuteWithErrorHandling<Envelope<ContactResponse>>(new RestRequest("contacts").Optional("me", true));
+            var response = await client.ExecuteWithErrorHandling<Envelope<ContactDto>>(new RestRequest("contacts").Optional("me", true));
             var user = response.Data.First();
             return new() { IsValid = true, Message = $"Connected as {user.FirstName} {user.LastName}" };
         }

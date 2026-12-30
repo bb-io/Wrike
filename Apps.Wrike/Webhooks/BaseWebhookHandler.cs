@@ -23,7 +23,9 @@ public abstract class BaseWebhookHandler(InvocationContext invocationContext, Ev
         }
         var request = new RestRequest($"spaces/{InputValidator.Id(input.SpaceId, "Space ID")}/webhooks", Method.Post)
             .Optional("hookUrl", payloadUrl).Optional("recursive", true);
-        if (Topic == "TaskCustomFieldChanged" && !string.IsNullOrWhiteSpace(input.CustomFieldId))
+        if (Topic == "TaskStatusChanged" && !string.IsNullOrWhiteSpace(input.CustomFieldId))
+            request.Optional("parameterisedEvents", new[] { new { @event = Topic, fields = new[] { "customFields" } } });
+        else if (Topic == "TaskCustomFieldChanged" && !string.IsNullOrWhiteSpace(input.CustomFieldId))
             request.Optional("parameterisedEvents", new[] { new { @event = Topic, customFields = new[] { input.CustomFieldId } } });
         else
             request.Optional("events", new[] { Topic });
