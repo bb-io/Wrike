@@ -57,7 +57,7 @@ public class CustomFieldsActions(InvocationContext invocationContext) : Invocabl
             return result;
 
         var path = "contacts/" + string.Join(",", ids.Select(Uri.EscapeDataString));
-        var contacts = await Client.ExecuteWithErrorHandling<Envelope<ContactResponse>>(new RestRequest(path));
+        var contacts = await Client.ExecuteWithErrorHandling<Envelope<ContactDto>>(new RestRequest(path));
         var names = contacts.Data.ToDictionary(x => x.UserId, x => $"{x.FirstName} {x.LastName}".Trim());
         result.UserNames = ids.Select(id => names.GetValueOrDefault(id, string.Empty)).ToList();
         return result;
@@ -134,11 +134,11 @@ public class CustomFieldsActions(InvocationContext invocationContext) : Invocabl
     public Task ClearTaskCustomField([ActionParameter] ClearTaskCustomFieldRequest input)
         => Update(input.TaskId, input.CustomFieldId, FieldKind.Any, _ => null);
 
-    private async Task<CustomFieldResponse> GetField(string taskId, string fieldId, FieldKind kind, bool writable)
+    private async Task<CustomFieldDto> GetField(string taskId, string fieldId, FieldKind kind, bool writable)
     {
         InputValidator.Required(taskId, "Task ID");
         var request = new RestRequest($"customfields/{InputValidator.Id(fieldId, "Custom field ID")}");
-        var response = await Client.ExecuteWithErrorHandling<Envelope<CustomFieldResponse>>(request);
+        var response = await Client.ExecuteWithErrorHandling<Envelope<CustomFieldDto>>(request);
         var field = response.Data.FirstOrDefault(x => x.CustomFieldId == fieldId);
         if (field == null || field.Archived)
             throw new PluginMisconfigurationException("Choose an active 'Custom field ID' that the connection can access.");
@@ -161,14 +161,14 @@ public class CustomFieldsActions(InvocationContext invocationContext) : Invocabl
     private async Task<string?> GetValue(string taskId, string fieldId)
     {
         var request = new RestRequest($"tasks/{InputValidator.Id(taskId, "Task ID")}");
-        var response = await Client.ExecuteWithErrorHandling<Envelope<TaskResponse>>(request);
+        var response = await Client.ExecuteWithErrorHandling<Envelope<TaskDto>>(request);
         var task = response.Data.FirstOrDefault(x => x.TaskId == taskId)
             ?? throw new PluginMisconfigurationException("Check 'Task ID' and the connection's access to this task.");
         var value = task.CustomFields.FirstOrDefault(x => x.CustomFieldId == fieldId)?.Value;
         return string.IsNullOrEmpty(value) ? null : value;
     }
 
-    private async Task Update(string taskId, string fieldId, FieldKind kind, Func<CustomFieldResponse, string?> getValue)
+    private async Task Update(string taskId, string fieldId, FieldKind kind, Func<CustomFieldDto, string?> getValue)
     {
         var field = await GetField(taskId, fieldId, kind, true);
         await Write(taskId, fieldId, getValue(field));

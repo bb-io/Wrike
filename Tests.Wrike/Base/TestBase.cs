@@ -37,7 +37,7 @@ public class TestBase
     {
         var spaceId = Setting("SandboxSpaceId");
         var parentFolder = Setting("SandboxFolderId");
-        var folderResult = await Client.ExecuteWithErrorHandling<Envelope<FolderResponse>>(new RestRequest($"folders/{parentFolder}/folders", Method.Post)
+        var folderResult = await Client.ExecuteWithErrorHandling<Envelope<FolderDto>>(new RestRequest($"folders/{parentFolder}/folders", Method.Post)
             .Optional("title", "Blackbird disposable test " + Guid.NewGuid().ToString("N")));
         var folderId = folderResult.Data.First().FolderId;
         string? groupId = null;
@@ -105,7 +105,7 @@ public class TestBase
             }
             if (methodName == "UpdateTasksInBulk")
             {
-                var me = await Client.ExecuteWithErrorHandling<Envelope<ContactResponse>>(new RestRequest("contacts").Optional("me", true));
+                var me = await Client.ExecuteWithErrorHandling<Envelope<ContactDto>>(new RestRequest("contacts").Optional("me", true));
                 values["AddResponsibleIds"] = new[] { me.Data.First().UserId };
             }
             if (type == typeof(BatchActions))

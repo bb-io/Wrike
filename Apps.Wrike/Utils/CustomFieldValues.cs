@@ -81,7 +81,7 @@ internal static class CustomFieldValues
         return items.Distinct(StringComparer.Ordinal).ToList();
     }
 
-    public static void ValidateOptions(CustomFieldResponse field, IEnumerable<string> values)
+    public static void ValidateOptions(CustomFieldDto field, IEnumerable<string> values)
     {
         if (field.Settings is not { AllowOtherValues: false } settings)
             return;

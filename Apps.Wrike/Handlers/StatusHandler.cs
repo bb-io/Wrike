@@ -7,8 +7,8 @@ public class StatusHandler(InvocationContext invocationContext, [ActionParameter
         if (string.IsNullOrWhiteSpace(parent.SpaceId) || string.IsNullOrWhiteSpace(parent.WorkflowId))
             return [];
 
-        var items = await Client.Paginate<WorkflowResponse>(() => new RestRequest($"spaces/{InputValidator.Id(parent.SpaceId, "Space ID")}/workflows"), false, 10000, true);
-        var account = await Client.Paginate<WorkflowResponse>(() => new RestRequest("workflows"), false, 10000, true);
+        var items = await Client.Paginate<WorkflowDto>(() => new RestRequest($"spaces/{InputValidator.Id(parent.SpaceId, "Space ID")}/workflows"), false, 10000, true);
+        var account = await Client.Paginate<WorkflowDto>(() => new RestRequest("workflows"), false, 10000, true);
         return items.Concat(account).Where(x => x.WorkflowId == parent.WorkflowId).SelectMany(x => x.CustomStatuses)
             .Where(x => !x.Hidden && (string.IsNullOrWhiteSpace(context.SearchString) || x.Name.Contains(context.SearchString, StringComparison.OrdinalIgnoreCase) || x.CustomStatusId.Contains(context.SearchString, StringComparison.OrdinalIgnoreCase)))
             .DistinctBy(x => x.CustomStatusId)

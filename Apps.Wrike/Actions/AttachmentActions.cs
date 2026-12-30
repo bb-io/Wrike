@@ -8,7 +8,10 @@ public class AttachmentActions(InvocationContext invocationContext, IFileManagem
 {
     [Action("Search attachments", Description = "Find attachments on a task.")]
     public async Task<SearchAttachmentResponse> SearchAttachments([ActionParameter] TaskIdentifier input)
-        => new() { Attachments = await Client.Paginate<AttachmentResponse>(() => new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}/attachments")) };
+    {
+        var attachments = await Client.Paginate<AttachmentDto>(() => new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}/attachments"));
+        return new() { Attachments = attachments.ConvertAll(x => x.ToResponse()) };
+    }
 
     [Action("Upload attachment", Description = "Attach a file to a task.")]
     public async Task<AttachmentResponse> UploadAttachment([ActionParameter] UploadAttachmentRequest input)
@@ -25,8 +28,8 @@ public class AttachmentActions(InvocationContext invocationContext, IFileManagem
                 .AddHeader("X-File-Name", Uri.EscapeDataString(input.File.Name))
                 .AddHeader("X-Requested-With", "XMLHttpRequest")
                 .AddParameter("application/octet-stream", bytes, ParameterType.RequestBody);
-            var result = await Client.ExecuteWithErrorHandling<Envelope<AttachmentResponse>>(request);
-            return result.Data.First();
+            var result = await Client.ExecuteWithErrorHandling<Envelope<AttachmentDto>>(request);
+            return result.Data.First().ToResponse();
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException)
         {
@@ -37,7 +40,7 @@ public class AttachmentActions(InvocationContext invocationContext, IFileManagem
     [Action("Download attachment", Description = "Download a native attachment as a reusable file.")]
     public async Task<FileResponse> DownloadAttachment([ActionParameter] AttachmentIdentifier input)
     {
-        var metadata = await Client.ExecuteWithErrorHandling<Envelope<AttachmentResponse>>(new RestRequest($"attachments/{InputValidator.Id(input.AttachmentId, "Attachment ID")}"));
+        var metadata = await Client.ExecuteWithErrorHandling<Envelope<AttachmentDto>>(new RestRequest($"attachments/{InputValidator.Id(input.AttachmentId, "Attachment ID")}"));
         var attachment = metadata.Data.First();
         if (attachment.Type != "Wrike")
             throw new PluginMisconfigurationException("This is an external attachment. Download it using the app for its storage provider.");

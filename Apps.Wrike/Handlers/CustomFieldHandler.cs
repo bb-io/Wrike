@@ -10,7 +10,7 @@ public class CustomFieldHandler(InvocationContext invocationContext, [ActionPara
         var path = string.IsNullOrWhiteSpace(parent.SpaceId)
             ? "customfields"
             : $"spaces/{InputValidator.Id(parent.SpaceId, "Space ID")}/customfields";
-        var items = await Client.Paginate<CustomFieldResponse>(() => new RestRequest(path), failOnLimit: true);
+        var items = await Client.Paginate<CustomFieldDto>(() => new RestRequest(path), failOnLimit: true);
         return items.Where(x => x.Matches(Kind, Writable))
             .Select(x => new DataSourceItem(x.CustomFieldId, $"{x.Title} · {x.Type} [{x.CustomFieldId}]"))
             .Where(x => string.IsNullOrWhiteSpace(context.SearchString) || x.DisplayName.Contains(context.SearchString, StringComparison.OrdinalIgnoreCase))

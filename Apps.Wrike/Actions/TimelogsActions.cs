@@ -6,7 +6,8 @@ public class TimelogsActions(InvocationContext invocationContext) : Invocable(in
     [Action("Search timelogs", Description = "Search timelogs.")]
     public async Task<SearchTimelogResponse> SearchTimelogs([ActionParameter] TaskIdentifier input)
     {
-        return new() { Timelogs = await Client.Paginate<TimelogResponse>(() => new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}/timelogs"), true) };
+        var timelogs = await Client.Paginate<TimelogDto>(() => new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}/timelogs"), true);
+        return new() { Timelogs = timelogs.ConvertAll(x => x.ToResponse()) };
     }
 
     [Action("Create timelog", Description = "Create timelog.")]
@@ -14,8 +15,8 @@ public class TimelogsActions(InvocationContext invocationContext) : Invocable(in
     {
         if (input.Hours < 0 || input.Hours > 24)
             throw new PluginMisconfigurationException("Hours must be between 0 and 24.");
-        var result = await Client.ExecuteWithErrorHandling<Envelope<TimelogResponse>>(new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}/timelogs", Method.Post).Optional("hours", input.Hours).Optional("trackedDate", input.TrackedDate).Optional("comment", input.Comment).Optional("categoryId", input.CategoryId));
-        return result.Data.First();
+        var result = await Client.ExecuteWithErrorHandling<Envelope<TimelogDto>>(new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}/timelogs", Method.Post).Optional("hours", input.Hours).Optional("trackedDate", input.TrackedDate).Optional("comment", input.Comment).Optional("categoryId", input.CategoryId));
+        return result.Data.First().ToResponse();
     }
 
     [Action("Update timelog", Description = "Update timelog.")]
@@ -23,8 +24,8 @@ public class TimelogsActions(InvocationContext invocationContext) : Invocable(in
     {
         if (input.Hours < 0 || input.Hours > 24)
             throw new PluginMisconfigurationException("Hours must be between 0 and 24.");
-        var result = await Client.ExecuteWithErrorHandling<Envelope<TimelogResponse>>(new RestRequest($"timelogs/{InputValidator.Id(input.TimelogId, "Timelog ID")}", Method.Put).Optional("hours", input.Hours).Optional("trackedDate", input.TrackedDate).Optional("comment", input.Comment).Optional("categoryId", input.CategoryId));
-        return result.Data.First();
+        var result = await Client.ExecuteWithErrorHandling<Envelope<TimelogDto>>(new RestRequest($"timelogs/{InputValidator.Id(input.TimelogId, "Timelog ID")}", Method.Put).Optional("hours", input.Hours).Optional("trackedDate", input.TrackedDate).Optional("comment", input.Comment).Optional("categoryId", input.CategoryId));
+        return result.Data.First().ToResponse();
     }
 
     [Action("Delete timelog", Description = "Delete timelog.")]

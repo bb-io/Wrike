@@ -1,24 +1,19 @@
-namespace Apps.Wrike.Models.Responses;
+namespace Apps.Wrike.Models.Dtos;
 
-public class FieldSettingsResponse
+internal class FieldSettingsDto
 {
-    [Display("Read only")]
     [JsonProperty("readOnly")]
     public bool ReadOnly { get; set; }
 
-    [Display("Values")]
     [JsonProperty("values")]
     public List<string> Values { get; set; } = [];
 
-    [Display("Options")]
     [JsonProperty("options")]
-    public List<FieldOptionResponse> Options { get; set; } = [];
+    public List<FieldOptionDto> Options { get; set; } = [];
 
-    [Display("Allow other values")]
     [JsonProperty("allowOtherValues")]
     public bool AllowOtherValues { get; set; }
 
-    [Display("Allow time")]
     [JsonProperty("allowTime")]
     public bool AllowTime { get; set; }
 

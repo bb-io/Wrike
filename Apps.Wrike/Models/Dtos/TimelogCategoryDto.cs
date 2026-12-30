@@ -1,12 +1,10 @@
-namespace Apps.Wrike.Models.Responses;
+namespace Apps.Wrike.Models.Dtos;
 
-public class TimelogCategoryResponse
+internal class TimelogCategoryDto
 {
-    [Display("Category ID")]
     [JsonProperty("id")]
     public string CategoryId { get; set; } = string.Empty;
 
-    [Display("Name")]
     [JsonProperty("name")]
     public string Name { get; set; } = string.Empty;
 }

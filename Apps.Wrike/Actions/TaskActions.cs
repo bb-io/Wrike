@@ -8,36 +8,34 @@ public class TaskActions(InvocationContext invocationContext) : Invocable(invoca
     {
         var path = !string.IsNullOrWhiteSpace(input.FolderId) ? $"folders/{InputValidator.Id(input.FolderId, "Folder ID")}/tasks"
             : !string.IsNullOrWhiteSpace(input.SpaceId) ? $"spaces/{InputValidator.Id(input.SpaceId, "Space ID")}/tasks" : "tasks";
-        return new()
-        {
-            Tasks = await Client.Paginate<TaskResponse>(() => new RestRequest(path)
+        var tasks = await Client.Paginate<TaskDto>(() => new RestRequest(path)
             .Optional("title", input.Title).Optional("subTasks", input.IncludeSubtasks ?? true)
             .Optional("descendants", path == "tasks" ? null : true)
-            .Optional("fields", new[] { "description", "customFields", "metadata", "responsibleIds", "parentIds", "superTaskIds", "subTaskIds" }), true, InputValidator.Maximum(input.MaximumResults))
-        };
+            .Optional("fields", new[] { "description", "customFields", "metadata", "responsibleIds", "parentIds", "superTaskIds", "subTaskIds" }), true, InputValidator.Maximum(input.MaximumResults));
+        return new() { Tasks = tasks.ConvertAll(x => x.ToResponse()) };
     }
 
     [Action("Get task", Description = "Get a task and its current metadata.")]
     public async Task<TaskResponse> GetTask([ActionParameter] TaskIdentifier input)
     {
-        var result = await Client.ExecuteWithErrorHandling<Envelope<TaskResponse>>(new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}"));
-        return result.Data.First();
+        var result = await Client.ExecuteWithErrorHandling<Envelope<TaskDto>>(new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}"));
+        return result.Data.First().ToResponse();
     }
 
     [Action("Create task", Description = "Create a task in a selected folder or project.")]
     public async Task<TaskResponse> CreateTask([ActionParameter] CreateTaskRequest input)
     {
         var request = CreateRequest(input);
-        var result = await Client.ExecuteWithErrorHandling<Envelope<TaskResponse>>(request);
-        return result.Data.First();
+        var result = await Client.ExecuteWithErrorHandling<Envelope<TaskDto>>(request);
+        return result.Data.First().ToResponse();
     }
 
     [Action("Create subtask", Description = "Create a new task under a selected parent task.")]
     public async Task<TaskResponse> CreateSubtask([ActionParameter] CreateSubtaskRequest input)
     {
         InputValidator.Required(input.ParentTaskId, "Parent task ID");
-        var result = await Client.ExecuteWithErrorHandling<Envelope<TaskResponse>>(CreateRequest(input).Optional("superTasks", new[] { input.ParentTaskId }));
-        return result.Data.First();
+        var result = await Client.ExecuteWithErrorHandling<Envelope<TaskDto>>(CreateRequest(input).Optional("superTasks", new[] { input.ParentTaskId }));
+        return result.Data.First().ToResponse();
     }
 
     [Action("Update task", Description = "Change supplied task fields while preserving omitted values.")]
@@ -56,8 +54,8 @@ public class TaskActions(InvocationContext invocationContext) : Invocable(invoca
         if (input.MetadataJson != null)
             request.Optional("metadata", InputValidator.Json<List<Dictionary<string, string?>>>(input.MetadataJson, "Metadata JSON"));
 
-        var result = await Client.ExecuteWithErrorHandling<Envelope<TaskResponse>>(request);
-        return result.Data.First();
+        var result = await Client.ExecuteWithErrorHandling<Envelope<TaskDto>>(request);
+        return result.Data.First().ToResponse();
     }
 
     [Action("Delete task", Description = "Delete the selected task.")]
@@ -78,8 +76,8 @@ public class TaskActions(InvocationContext invocationContext) : Invocable(invoca
         if (input.CustomFieldsJson != null)
             request.Optional("customFields", InputValidator.Json<List<Dictionary<string, string>>>(input.CustomFieldsJson, "Custom fields JSON"));
 
-        var result = await Client.ExecuteWithErrorHandling<Envelope<TaskResponse>>(request);
-        return new() { Tasks = result.Data };
+        var result = await Client.ExecuteWithErrorHandling<Envelope<TaskDto>>(request);
+        return new() { Tasks = result.Data.ConvertAll(x => x.ToResponse()) };
     }
 
     private static RestRequest CreateRequest(CreateTaskRequest input)
