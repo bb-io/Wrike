@@ -19,7 +19,7 @@ public class TaskHandler(InvocationContext invocationContext, [ActionParameter] 
             maximum: 10000,
             failOnLimit: true);
 
-        return items.Select(x => new DataSourceItem(x.TaskId, $"{x.Title} [{x.TaskId}]"))
+        return items.Select(x => new DataSourceItem(x.TaskId, x.Title))
             .Take(100);
     }
 }

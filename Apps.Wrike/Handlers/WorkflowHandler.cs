@@ -11,6 +11,6 @@ public class WorkflowHandler(InvocationContext invocationContext, [ActionParamet
         var account = await Client.Paginate<WorkflowDto>(() => new RestRequest("workflows"), false, 10000, true);
         return items.Concat(account).DistinctBy(x => x.WorkflowId)
             .Where(x => string.IsNullOrWhiteSpace(context.SearchString) || x.Name.Contains(context.SearchString, StringComparison.OrdinalIgnoreCase) || x.WorkflowId.Contains(context.SearchString, StringComparison.OrdinalIgnoreCase))
-            .Select(x => new DataSourceItem(x.WorkflowId, $"{x.Name} [{x.WorkflowId}]"));
+            .Select(x => new DataSourceItem(x.WorkflowId, x.Name));
     }
 }

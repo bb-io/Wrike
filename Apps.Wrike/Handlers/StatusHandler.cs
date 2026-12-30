@@ -12,6 +12,6 @@ public class StatusHandler(InvocationContext invocationContext, [ActionParameter
         return items.Concat(account).Where(x => x.WorkflowId == parent.WorkflowId).SelectMany(x => x.CustomStatuses)
             .Where(x => !x.Hidden && (string.IsNullOrWhiteSpace(context.SearchString) || x.Name.Contains(context.SearchString, StringComparison.OrdinalIgnoreCase) || x.CustomStatusId.Contains(context.SearchString, StringComparison.OrdinalIgnoreCase)))
             .DistinctBy(x => x.CustomStatusId)
-            .Select(x => new DataSourceItem(x.CustomStatusId, $"{x.Name} · {x.Group} [{x.CustomStatusId}]"));
+            .Select(x => new DataSourceItem(x.CustomStatusId, $"{x.Name} · {x.Group}"));
     }
 }

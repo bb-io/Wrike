@@ -8,7 +8,7 @@ public class AttachmentHandler(InvocationContext invocationContext, [ActionParam
             return [];
 
         var items = await Client.Paginate<AttachmentDto>(() => new RestRequest($"tasks/{InputValidator.Id(parent.TaskId, "Task ID")}/attachments"), false, 10000, true);
-        return items.Select(x => new DataSourceItem(x.AttachmentId, $"{(x.Name)} [{x.AttachmentId}]"))
+        return items.Select(x => new DataSourceItem(x.AttachmentId, x.Name))
             .Where(x => string.IsNullOrWhiteSpace(context.SearchString) || x.DisplayName.Contains(context.SearchString, StringComparison.OrdinalIgnoreCase) || x.Value.Contains(context.SearchString, StringComparison.OrdinalIgnoreCase))
             .Take(100);
     }

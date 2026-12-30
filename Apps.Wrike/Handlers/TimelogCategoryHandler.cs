@@ -5,7 +5,7 @@ public class TimelogCategoryHandler(InvocationContext invocationContext) : Invoc
     public async Task<IEnumerable<DataSourceItem>> GetDataAsync(DataSourceContext context, CancellationToken cancellationToken)
     {
         var items = await Client.Paginate<TimelogCategoryDto>(() => new RestRequest("timelog_categories"), false, 10000, true);
-        return items.Select(x => new DataSourceItem(x.CategoryId, $"{(x.Name)} [{x.CategoryId}]"))
+        return items.Select(x => new DataSourceItem(x.CategoryId, x.Name))
             .Where(x => string.IsNullOrWhiteSpace(context.SearchString) || x.DisplayName.Contains(context.SearchString, StringComparison.OrdinalIgnoreCase) || x.Value.Contains(context.SearchString, StringComparison.OrdinalIgnoreCase))
             .Take(100);
     }

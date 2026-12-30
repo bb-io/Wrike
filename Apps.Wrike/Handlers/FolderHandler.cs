@@ -14,7 +14,7 @@ public class FolderHandler(InvocationContext invocationContext, [ActionParameter
             maximum: 10000,
             failOnLimit: true);
 
-        return items.Select(x => new DataSourceItem(x.FolderId, $"{x.Title} [{x.FolderId}]"))
+        return items.Select(x => new DataSourceItem(x.FolderId, x.Title))
             .Take(100);
     }
 }
