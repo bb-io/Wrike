@@ -64,15 +64,6 @@ public class TaskActions(InvocationContext invocationContext) : Invocable(invoca
     public async Task DeleteTask([ActionParameter] TaskIdentifier input)
         => await Client.ExecuteWithErrorHandling(new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}", Method.Delete));
 
-    [Action("Update task custom field", Description = "Set one custom field value without replacing unrelated fields.")]
-    public async Task<TaskResponse> UpdateCustomField([ActionParameter] FieldValueRequest input)
-    {
-        InputValidator.Required(input.CustomFieldId, "Custom field ID");
-        var result = await Client.ExecuteWithErrorHandling<Envelope<TaskResponse>>(new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}", Method.Put)
-            .Optional("customFields", new[] { new { id = input.CustomFieldId, value = input.Value } }));
-        return result.Data.First();
-    }
-
     [Action("Update tasks in bulk", Description = "Apply a shared status, assignment or custom-field change to up to 100 tasks.")]
     public async Task<SearchTaskResponse> UpdateTasksInBulk([ActionParameter] BulkTaskRequest input)
     {

@@ -31,12 +31,6 @@ public class DiscoveryActions(InvocationContext invocationContext) : Invocable(i
         return new() { Workflows = await Client.Paginate<WorkflowResponse>(() => new RestRequest($"spaces/{InputValidator.Id(input.SpaceId, "Space ID")}/workflows"), false) };
     }
 
-    [Action("Search custom fields", Description = "Search custom fields.")]
-    public async Task<SearchCustomFieldResponse> SearchCustomFields([ActionParameter] SpaceIdentifier input)
-    {
-        return new() { CustomFields = await Client.Paginate<CustomFieldResponse>(() => new RestRequest($"spaces/{InputValidator.Id(input.SpaceId, "Space ID")}/customfields"), false) };
-    }
-
     [Action("Search users", Description = "Search users.")]
     public async Task<SearchContactResponse> SearchUsers()
     {

@@ -8,12 +8,18 @@ public class FieldOptionHandler(InvocationContext invocationContext, [ActionPara
             return [];
 
         var fields = await Client.ExecuteWithErrorHandling<Envelope<CustomFieldResponse>>(new RestRequest($"customfields/{InputValidator.Id(parent.CustomFieldId, "Custom field ID")}"));
-        var field = fields.Data.First();
-        if (field.Type != "DropDown" || field.Settings == null)
+        var field = fields.Data.FirstOrDefault(x => x.CustomFieldId == parent.CustomFieldId);
+        if (field?.Type is not ("DropDown" or "Multiple") || field.Settings == null || field.Archived)
             return [];
 
-        return field.Settings.Values.Concat(field.Settings.Options.Select(x => x.Value)).Distinct()
-            .Where(x => string.IsNullOrWhiteSpace(context.SearchString) || x.Contains(context.SearchString, StringComparison.OrdinalIgnoreCase))
+        return GetOptions(field.Settings, context.SearchString);
+    }
+
+    internal static IEnumerable<DataSourceItem> GetOptions(FieldSettingsResponse settings, string? search)
+    {
+        return settings.Choices()
+            .Where(x => string.IsNullOrWhiteSpace(search) || x.Contains(search, StringComparison.OrdinalIgnoreCase))
+            .Take(20)
             .Select(x => new DataSourceItem(x, x));
     }
 }

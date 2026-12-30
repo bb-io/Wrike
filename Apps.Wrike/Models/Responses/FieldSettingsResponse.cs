@@ -17,4 +17,12 @@ public class FieldSettingsResponse
     [Display("Allow other values")]
     [JsonProperty("allowOtherValues")]
     public bool AllowOtherValues { get; set; }
+
+    [Display("Allow time")]
+    [JsonProperty("allowTime")]
+    public bool AllowTime { get; set; }
+
+    internal IEnumerable<string> Choices() =>
+        (Values ?? []).Concat((Options ?? []).Select(x => x.Value))
+            .Where(x => !string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.Ordinal);
 }

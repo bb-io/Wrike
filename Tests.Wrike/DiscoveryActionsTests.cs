@@ -7,7 +7,6 @@ public class DiscoveryActionsTests : TestBase
     [DataRow("SearchSpaces")]
     [DataRow("SearchFolders")]
     [DataRow("SearchWorkflows")]
-    [DataRow("SearchCustomFields")]
     [DataRow("SearchUsers")]
     public Task ActionCompletesAgainstSandbox(string methodName)
         => RunAction(typeof(DiscoveryActions), methodName);

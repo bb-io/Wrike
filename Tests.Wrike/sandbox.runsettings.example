@@ -2,7 +2,13 @@
     <TestRunParameters>
         <Parameter name="SandboxSpaceId" value="" />
         <Parameter name="SandboxFolderId" value="" />
-        <Parameter name="SandboxCustomFieldId" value="" />
+        <Parameter name="SandboxTextFieldId" value="" />
+        <Parameter name="SandboxNumberFieldId" value="" />
+        <Parameter name="SandboxDateFieldId" value="" />
+        <Parameter name="SandboxCheckboxFieldId" value="" />
+        <Parameter name="SandboxSingleSelectFieldId" value="" />
+        <Parameter name="SandboxMultiSelectFieldId" value="" />
+        <Parameter name="SandboxPeopleFieldId" value="" />
         <Parameter name="SandboxRequestFormId" value="" />
         <Parameter name="SandboxFormAnswers" value="[]" />
         <Parameter name="SandboxUserId" value="" />
