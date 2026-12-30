@@ -14,9 +14,8 @@ public class TaskWebhooks(InvocationContext invocationContext) : BaseInvocable(i
 
     [Webhook("On task status changed", typeof(TaskStatusHandler), Description = "Receive task-status changes in a selected space.")]
     [MultipleEvents]
-    public Task<WebhookResponse<List<TaskEventResponse>>> OnTaskStatusChanged(WebhookRequest request, [WebhookParameter(true)] EventInput input,
-        [WebhookParameter] TaskStatusEventFilters filters)
-        => Handle(request, input, "TaskStatusChanged", filters);
+    public Task<WebhookResponse<List<TaskEventResponse>>> OnTaskStatusChanged(WebhookRequest request, [WebhookParameter(true)] TaskStatusEventFilters filters)
+        => Handle(request, new EventInput { SpaceId = filters.SpaceId, CustomFieldId = filters.CustomFieldId }, "TaskStatusChanged", filters);
 
     [Webhook("On task custom field changed", typeof(TaskCustomFieldHandler), Description = "Receive custom-field changes in a selected space.")]
     [MultipleEvents]

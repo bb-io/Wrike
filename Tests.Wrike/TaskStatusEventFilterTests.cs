@@ -14,7 +14,7 @@ public class TaskStatusEventFilterTests
     {
         var webhook = new TaskWebhooks(new InvocationContext());
         var request = new WebhookRequest { Body = "[{\"eventType\":\"TaskStatusChanged\",\"taskId\":\"1\",\"oldCustomStatusId\":\"target\",\"customStatusId\":\"other\"},{\"eventType\":\"TaskStatusChanged\",\"taskId\":\"2\",\"customStatusId\":\"target\"}]" };
-        var response = await webhook.OnTaskStatusChanged(request, new EventInput(), new TaskStatusEventFilters { TargetStatusId = "target" });
+        var response = await webhook.OnTaskStatusChanged(request, new TaskStatusEventFilters { TargetStatusId = "target" });
         Assert.AreEqual("2", response.Result!.Single().TaskId);
     }
 
@@ -23,10 +23,10 @@ public class TaskStatusEventFilterTests
     {
         var webhook = new TaskWebhooks(new InvocationContext());
         var request = new WebhookRequest { Body = "[{\"eventType\":\"TaskStatusChanged\",\"taskId\":\"1\",\"customStatusId\":\"new\"}]" };
-        var noMatch = await webhook.OnTaskStatusChanged(request, new EventInput(), new TaskStatusEventFilters { TargetStatusId = "other" });
+        var noMatch = await webhook.OnTaskStatusChanged(request, new TaskStatusEventFilters { TargetStatusId = "other" });
         Assert.IsNull(noMatch.Result);
         Assert.AreEqual(WebhookRequestType.Preflight, noMatch.ReceivedWebhookRequestType);
-        var unfiltered = await webhook.OnTaskStatusChanged(request, new EventInput(), new TaskStatusEventFilters());
+        var unfiltered = await webhook.OnTaskStatusChanged(request, new TaskStatusEventFilters());
         Assert.AreEqual("1", unfiltered.Result!.Single().TaskId);
     }
 
@@ -35,8 +35,8 @@ public class TaskStatusEventFilterTests
     {
         var webhook = new TaskWebhooks(new InvocationContext());
         var request = new WebhookRequest { Body = "[]" };
-        await Assert.ThrowsExceptionAsync<PluginMisconfigurationException>(() => webhook.OnTaskStatusChanged(request, new EventInput { CustomFieldId = "field" }, new TaskStatusEventFilters()));
-        await Assert.ThrowsExceptionAsync<PluginMisconfigurationException>(() => webhook.OnTaskStatusChanged(request, new EventInput(), new TaskStatusEventFilters { CustomFieldValue = "value" }));
+        await Assert.ThrowsExceptionAsync<PluginMisconfigurationException>(() => webhook.OnTaskStatusChanged(request, new TaskStatusEventFilters { CustomFieldId = "field" }));
+        await Assert.ThrowsExceptionAsync<PluginMisconfigurationException>(() => webhook.OnTaskStatusChanged(request, new TaskStatusEventFilters { CustomFieldValue = "value" }));
     }
 
     [DataTestMethod]

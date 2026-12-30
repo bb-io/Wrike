@@ -19,7 +19,7 @@ public class ResponseMappingTests
                   "fields":{"customFields":[{"id":"internal","value":"private"}]}}]
                 """
         };
-        var response = await new TaskWebhooks(new InvocationContext()).OnTaskStatusChanged(request, new(), new());
+        var response = await new TaskWebhooks(new InvocationContext()).OnTaskStatusChanged(request, new());
         var item = response.Result!.Single();
         Assert.AreEqual("delivery", item.DeliveryId);
         Assert.AreEqual("old", item.OldCustomStatusId);
