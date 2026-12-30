@@ -37,7 +37,7 @@ public class HandlerTests : TestBase
             "Workflow" => new WorkflowHandler(InvocationContext, space),
             "Status" => new StatusHandler(InvocationContext, workflow),
             "CustomField" => new CustomFieldHandler(InvocationContext, space),
-            "FieldOption" => new FieldOptionHandler(InvocationContext, new CustomFieldIdentifier { CustomFieldId = Setting("SandboxCustomFieldId") }),
+            "FieldOption" => new FieldOptionHandler(InvocationContext, new CustomFieldIdentifier { CustomFieldId = Setting("SandboxSingleSelectFieldId") }),
             "User" => new UserHandler(InvocationContext),
             "Group" => new GroupHandler(InvocationContext),
             "RequestForm" => new RequestFormHandler(InvocationContext, space),

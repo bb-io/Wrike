@@ -64,8 +64,7 @@ public class TestBase
                 ["Method"] = "GET",
                 ["Path"] = "contacts",
                 ["ParametersJson"] = "{\"me\":true}",
-                ["MaximumResults"] = 100,
-                ["Value"] = "Blackbird test"
+                ["MaximumResults"] = 100
             };
             if (type == typeof(CommentsActions))
             {
@@ -104,9 +103,6 @@ public class TestBase
                 values["RequestFormId"] = Setting("SandboxRequestFormId");
                 values["AnswersJson"] = Setting("SandboxFormAnswers");
             }
-            if (methodName == "UpdateCustomField")
-                values["CustomFieldId"] = Setting("SandboxCustomFieldId");
-
             if (methodName == "UpdateTasksInBulk")
             {
                 var me = await Client.ExecuteWithErrorHandling<Envelope<ContactResponse>>(new RestRequest("contacts").Optional("me", true));

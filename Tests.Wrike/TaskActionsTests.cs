@@ -10,7 +10,6 @@ public class TaskActionsTests : TestBase
     [DataRow("CreateSubtask")]
     [DataRow("UpdateTask")]
     [DataRow("DeleteTask")]
-    [DataRow("UpdateCustomField")]
     [DataRow("UpdateTasksInBulk")]
     public Task ActionCompletesAgainstSandbox(string methodName)
         => RunAction(typeof(TaskActions), methodName);

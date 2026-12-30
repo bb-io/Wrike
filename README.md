@@ -39,8 +39,31 @@ Before you can connect you need to make sure that:
 - **Create subtask** creates a task under a parent task.
 - **Update task** changes only the fields you fill in. Use either **Status** or **Custom status ID**, not both.
 - **Delete task** deletes a task.
-- **Update task custom field** sets one custom field value without touching the other fields.
 - **Update tasks in bulk** applies the same custom status, assignee change or custom field values to up to 100 tasks.
+
+### Custom fields
+
+Select a **Task ID** and a **Custom field ID**, or map them from an earlier step. **Space ID** is optional and narrows both dropdowns. The field picker shows compatible fields and excludes archived fields. Updates and clears also exclude read-only fields.
+
+Each **Get** action returns the **Custom field ID** and the value shown below. An unset field returns an empty list for multiple selections or people, and no value for other types. **Update** and **Clear** actions return no data.
+
+| Actions | Update input | Get output |
+| --- | --- | --- |
+| **Get text custom field** and **Update text custom field** | **Value** as text | **Value** as text |
+| **Get number custom field** and **Update number custom field** | **Value** as a number, currency amount or percentage | **Value** as a number |
+| **Get date custom field** and **Update date custom field** | **Value** as a date or a date and time in UTC | **Value** as a date and time |
+| **Get checkbox custom field** and **Update checkbox custom field** | **Value** as true or false | **Value** as true or false |
+| **Get single-select custom field** and **Update single-select custom field** | **Value** from the field's options | **Value** as the selected name |
+| **Get multi-select custom field** and **Update multi-select custom field** | **Values** as a list of option names | **Selected values** as a list of names |
+| **Get people custom field** and **Update people custom field** | **User IDs** as a list of users | **User IDs** and **User names** in matching order |
+
+Number and date getters also read calculated fields. For single-select and multi-select fields, search the options or map exact names. For example, map **Selected values** from a language field directly to a loop.
+
+Multi-select and people updates replace all selections by default. Turn on **Add on update** to keep existing selections and add new ones without duplicates. This reads the current value before saving, so avoid simultaneous updates to the same field.
+
+**Clear task custom field** removes one value from the selected task. It keeps the definition and other task fields intact.
+
+When upgrading from 1.0.5, replace **Update task custom field** with the matching typed action. Use **Get task** afterward if another step needs the full task. The field picker replaces **Search custom fields** for selecting a field. To retrieve all definitions in a workflow, use **Send request** with `GET customfields` or `GET spaces/{spaceId}/customfields`.
 
 ### Attachments
 
@@ -72,7 +95,7 @@ Before you can connect you need to make sure that:
 
 ### Discovery
 
-- **Search spaces**, **Search folders**, **Search workflows**, **Search custom fields** and **Search users** return the spaces, folders, workflows, custom fields and users you can access.
+- **Search spaces**, **Search folders**, **Search workflows** and **Search users** return the spaces, folders, workflows and users you can access.
 
 ### Administration
 
