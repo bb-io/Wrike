@@ -1,3 +1,5 @@
+using System.Net;
+
 namespace Apps.Wrike.Actions;
 
 [ActionList("Comments")]
@@ -14,7 +16,19 @@ public class CommentsActions(InvocationContext invocationContext) : Invocable(in
     public async Task<CommentResponse> CreateComment([ActionParameter] CommentCreateRequest input)
     {
         InputValidator.Required(input.Text, "Text");
-        var result = await Client.ExecuteWithErrorHandling<Envelope<CommentDto>>(new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}/comments", Method.Post).Optional("text", input.Text).Optional("plainText", input.PlainText ?? true));
+        var text = input.Text;
+        var plainText = input.PlainText ?? true;
+        if (plainText && text.AsSpan().ContainsAny('\r', '\n'))
+        {
+            // Wrike collapses raw newlines. Only the generated breaks should be markup.
+            text = WebUtility.HtmlEncode(text).ReplaceLineEndings("<br>");
+            plainText = false;
+        }
+
+        var request = new RestRequest($"tasks/{InputValidator.Id(input.TaskId, "Task ID")}/comments", Method.Post)
+            .Optional("text", text)
+            .Optional("plainText", plainText);
+        var result = await Client.ExecuteWithErrorHandling<Envelope<CommentDto>>(request);
         return result.Data.First().ToResponse();
     }
 
